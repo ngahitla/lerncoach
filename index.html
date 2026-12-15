@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lerncoach</title>
+<meta name="claude:search" content="Ein persönlicher Lerncoach: Man legt ein Thema an, trägt Lernziele ein und lädt Dossiers hoch (PDF, Word, PowerPoint, Text oder Fotos). Der Coach erklärt Schritt für Schritt, stellt Verständnisfragen, erstellt Quiz und verfolgt den Lernstand pro Lernziel. Blaues Heft-Design mit Karopapier und Leuchtstift-Gelb, ähnlich einem Nachhilfe-Chat oder Lernbegleiter. Ausserhalb von claude.ai läuft der Coach über die Claude-API mit eigenem API-Schlüssel; als PC- oder Handy-App installierbar, mit Datensicherung als Datei.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231d3fd0'/%3E%3Crect x='102' y='90' width='308' height='308' rx='58' fill='%23fff'/%3E%3Cpath d='M165 227l65 65 117-137' stroke='%231d3fd0' stroke-width='48' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='145' y='330' width='222' height='41' rx='20' fill='%23ffe14a'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1d3fd0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18256a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lerncoach">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Schibsted+Grotesk:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1220);--paper:light-dark(#ffffff,#0f1526);--grid:light-dark(#e7ecf8,#172040);
+--ink:light-dark(#121829,#e8ecf8);--mute:light-dark(#566079,#9ba5c4);--line:light-dark(#d8deec,#28324f);
+--card:light-dark(#ffffff,#151c33);--chip:light-dark(#eef1fd,#1b2343);
+--field:light-dark(#1d3fd0,#18256a);--onm:light-dark(#cfd8ff,#aeb9ea);
+--acc:light-dark(#1d3fd0,#93a8ff);--onacc:light-dark(#ffffff,#0d1220);
+--hl:#ffe14a;--hls:light-dark(#fff2a0,#5a4f10);
+--red:light-dark(#c8281e,#ff7d6e);--redbg:light-dark(#fde8e5,#3a1714);
+--ok:light-dark(#17784a,#64d396);--okbg:light-dark(#e2f5e9,#10301f);
+--midbg:light-dark(#fff6cc,#3a3310)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+h1,h2,h3,h4,h5,h6{font-family:'Schibsted Grotesk',Inter,sans-serif;line-height:1.15}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:500}
+button:disabled{opacity:.55;cursor:default}
+.pri{background:var(--acc);color:var(--onacc);border-color:transparent;font-weight:600}
+.ghost{background:transparent}
+.danger{border-color:var(--red);color:var(--red);background:transparent}
+input,textarea,select{font-size:16px;line-height:1.4;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);min-height:44px;width:100%}
+textarea{resize:vertical}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+input:focus,textarea:focus,select:focus{border-color:var(--acc);outline:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.scroll{overflow-x:auto}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--chip);padding:.1em .35em;border-radius:5px;overflow-wrap:anywhere}
+
+#app{height:100%;display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+#top{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(16px,2vw);background:var(--field);color:#fff;border-bottom:1px solid rgba(255,255,255,.16);--claude-color:#fff;--claude-background:transparent}
+.brand{font:700 22px/1 'Schibsted Grotesk',Inter,sans-serif;margin-right:8px;display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+.sp{flex:1}
+#top select{width:auto;max-width:260px;background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.3);color:#fff}
+#top option{color:#121829;background:#fff}
+.hb{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+#tabs{display:none;gap:6px}
+.ico{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.ico svg{flex:none}
+#tabs .hb[aria-selected=true]{background:#fff;color:#1d3fd0}
+
+#side{background:var(--field);color:#fff;overflow:auto;padding:24px 22px 32px}
+#side h1{font-size:clamp(28px,3vw,36px);line-height:1.05;margin:0;overflow-wrap:anywhere}
+#side h2{font:600 15px/1.2 Inter,sans-serif;color:var(--onm);margin:28px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#side button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff}
+#side .sm{min-height:36px;padding:0 12px;font-size:14px}
+#side p{margin:8px 0}
+.onm{color:var(--onm)}
+.tp{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.ex{color:var(--onm);font-size:15px}
+.prog{margin-top:20px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:4px 12px}
+.prog b{font:700 52px/1 'Schibsted Grotesk',sans-serif;color:var(--hl)}
+.prog span{color:var(--onm);padding-bottom:6px}
+.bar{grid-column:1/-1;height:10px;background:rgba(255,255,255,.18);border-radius:5px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--hl);border-radius:5px}
+.prog small{grid-column:1/-1;color:var(--onm);font-size:13px}
+.goals,.docs,.steps{list-style:none;margin:0;padding:0}
+.goals li{display:flex;align-items:stretch;border-top:1px solid rgba(255,255,255,.16)}
+#side .goals .g{flex:1;display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:0;border-radius:6px;padding:10px 4px;font-weight:400}
+#side .goals .g:hover{background:rgba(255,255,255,.08)}
+.gid{font-weight:700;color:var(--hl);flex:none;width:2.1em}
+.gt{font-size:15px;line-height:1.4}
+#side .lv{flex:none;display:flex;gap:3px;align-items:center;background:none;border:0;padding:0 6px;min-width:56px;justify-content:center}
+.lv i{width:12px;height:6px;border-radius:3px;background:rgba(255,255,255,.26)}
+.lv[data-l="1"] i:nth-child(1),.lv[data-l="2"] i:nth-child(-n+2),.lv[data-l="3"] i{background:var(--hl)}
+.docs li{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.16);font-size:15px}
+.docs span{flex:1;overflow-wrap:anywhere}
+.docs small{color:var(--onm);font-size:13px;white-space:nowrap}
+#side .docs button{min-height:40px;min-width:40px;padding:0;background:none;border-color:transparent;font-size:20px;line-height:1}
+.docs .rd{color:var(--onm)}
+.warn{background:rgba(255,225,74,.16);border-radius:8px;padding:8px 10px;font-size:14px}
+.store{font-size:13px;color:var(--onm);margin-top:28px!important}
+.steps{counter-reset:s;margin-top:22px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 12px;padding:14px 0;border-top:1px solid rgba(255,255,255,.16)}
+.steps li::before{content:counter(s);grid-row:span 2;width:30px;height:30px;border-radius:50%;background:var(--hl);color:#121829;font-weight:700;display:grid;place-items:center}
+.steps span{color:var(--onm);font-size:15px}
+.side-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+#main{position:relative;overflow:hidden;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+#main>section{height:100%}
+.col{max-width:800px;margin:0 auto;padding:28px max(16px,3vw) 40px}
+.center{display:grid;place-items:center;color:var(--mute)}
+#setup,#quiz{overflow:auto}
+#setup h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:8px 0 12px}
+.lead{font-size:17px;color:var(--mute);max-width:62ch;margin:0 0 22px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px);display:grid;gap:16px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+label small{font-weight:400;color:var(--mute);font-size:13px}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
+.drop{border:2px dashed var(--acc);border-radius:14px;padding:22px 16px;text-align:center;background:var(--chip);display:grid;gap:6px;justify-items:center}
+.drop b{font-size:17px}
+.drop>span{color:var(--mute);font-size:15px}
+.row.c{justify-content:center;margin-top:6px}
+body.drag .drop{background:var(--hls);border-style:solid}
+body.drag #side{box-shadow:inset 0 0 0 4px var(--hl)}
+.files{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.files:empty{display:none}
+.files li{display:flex;gap:10px;align-items:center;padding:6px 6px 6px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:15px}
+.files span{flex:1;overflow-wrap:anywhere;font-weight:500}
+.files small{color:var(--mute);font-size:13px}
+.files .ok small{color:var(--ok)}
+.files .err small{color:var(--red)}
+.files button{min-height:40px;min-width:40px;padding:0;border:0;background:none;font-size:20px}
+.msgline{margin:0;color:var(--acc);font-weight:500}
+.msgline:empty{display:none}
+
+#chat{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#log{overflow:auto;overscroll-behavior:contain}
+.msg{margin:20px 0}
+.msg.a .who{font-size:13px;font-weight:600;color:var(--acc);margin:0 0 6px 4px}
+.msg.a .body{background:var(--card);border:1.5px solid var(--line);border-radius:4px 16px 16px 16px;padding:14px 18px}
+.msg.u{display:flex;justify-content:flex-end}
+.msg.u .body{background:var(--acc);color:var(--onacc);border-radius:16px 16px 4px 16px;padding:10px 15px;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u.act span{border:1.5px solid var(--acc);color:var(--acc);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}
+.msg.s{text-align:center}
+.msg.s span{display:inline-block;background:var(--chip);color:var(--mute);font-size:13px;padding:5px 12px;border-radius:999px;max-width:100%}
+.copy{min-height:34px;font-size:13px;border:0;background:none;color:var(--mute);padding:4px 8px;margin-top:2px}
+.body>:first-child{margin-top:0}.body>:last-child{margin-bottom:0}
+.body p,.body ul,.body ol{margin:.55em 0}
+.body ul,.body ol{padding-left:1.4em}
+.body li{margin:.2em 0}
+.body h3,.body h4,.body h5,.body h6{margin:1em 0 .3em;font-size:18px}
+.body h3{font-size:20px}
+.body strong{font-weight:600;background:linear-gradient(transparent 60%,var(--hls) 60%)}
+.body mark{background:var(--hl);color:#121829;padding:0 .15em;border-radius:2px}
+.body table{border-collapse:collapse;font-size:15px;margin:.6em 0}
+.body th,.body td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.body th{background:var(--chip);font-weight:600}
+.body pre{background:var(--chip);padding:12px 14px;border-radius:8px;overflow-x:auto}
+.body pre code{background:none;padding:0}
+.body blockquote{margin:.6em 0;padding:.2em 0 .2em 14px;border-left:3px solid var(--acc);color:var(--mute)}
+.body hr{border:0;border-top:1px solid var(--line);margin:1em 0}
+.dots{color:var(--mute)}
+.dots::after{content:' …';animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.empty{text-align:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:32px 20px;margin-top:8vh}
+.empty h2{font-size:28px;margin:0 0 8px}
+.empty p{color:var(--mute);max-width:46ch;margin:0 auto 18px}
+#dock{background:var(--bg);border-top:1.5px solid var(--line);padding:10px max(16px,2vw) 12px}
+#dock>*{max-width:800px;margin:0 auto}
+#quick{display:flex;gap:8px;padding-bottom:10px;scrollbar-width:thin}
+#quick button{flex:none;border-radius:999px;font-size:15px;background:var(--chip);border-color:transparent;color:var(--acc);font-weight:600}
+#ask{display:flex;gap:8px;align-items:flex-end}
+#q{flex:1;resize:none;max-height:200px;border-radius:12px;background:var(--card)}
+#send{min-width:96px}
+#send.stop{background:var(--red)}
+
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-weight:500}
+.qbar{height:8px;border-radius:4px;background:var(--chip);overflow:hidden;margin:10px 0 18px}
+.qbar i{display:block;height:100%;background:var(--acc)}
+.qcard{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px);display:grid;gap:14px}
+.qq{font:600 clamp(19px,2.4vw,23px)/1.35 'Schibsted Grotesk',Inter,sans-serif}
+.qq p{margin:0 0 .4em}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;padding:12px 16px;min-height:52px;font-weight:500}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.opt:disabled{opacity:1}
+.fb{border-radius:12px;padding:14px 16px;background:var(--chip);border:1.5px solid var(--line)}
+.fb.ok{background:var(--okbg);border-color:var(--ok)}
+.fb.no{background:var(--redbg);border-color:var(--red)}
+.fb.mid{background:var(--midbg);border-color:var(--hl)}
+.fb>b{display:block;margin-bottom:4px}
+.fb p{margin:.3em 0}
+.muster{margin-top:10px}
+.score{font:700 clamp(44px,8vw,72px)/1 'Schibsted Grotesk',sans-serif;color:var(--acc);margin:6px 0}
+.res{list-style:none;padding:0;margin:8px 0;display:grid;gap:10px}
+.res li{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.res .rb{grid-column:2/3;height:8px;border-radius:4px;background:var(--chip);overflow:hidden}
+.res .rb i{display:block;height:100%;background:var(--acc)}
+.res b{color:var(--acc)}
+.res small{color:var(--mute);font-size:13px;grid-column:2/-1}
+
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(8,12,30,.55)}
+.dl{display:grid;gap:14px;padding:22px}
+.dl h2{margin:0;font-size:24px}
+.dl hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+.muted{color:var(--mute);margin:0;font-size:15px}
+.dl a{color:var(--acc);font-weight:600}
+label.chk{display:flex;gap:10px;align-items:center;font-weight:500}
+label.chk input{width:22px;height:22px;min-height:0;flex:none}
+#keyBtn.need{background:var(--hl);color:#121829;border-color:transparent;font-weight:600}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#121829;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);transition:.2s;z-index:9;font-size:15px}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{background:none;border-color:rgba(255,255,255,.35);color:var(--hl);min-height:38px}
+#toast:not(:has(button)){padding:12px 16px}
+
+@media(max-width:860px){
+#app{grid-template-columns:minmax(0,1fr)}
+#tabs:not([hidden]){display:flex;order:9;flex-basis:100%}
+#tabs .hb{flex:1}
+#top{gap:8px}
+#top select{flex:1;max-width:none}
+.sp,.dsk{display:none}
+#newBtn,#keyBtn:not(.need){padding:0;width:44px}
+#keyBtn:not(.need) .lbl{display:none}
+#side{display:none}
+body[data-pane=side] #side{display:block}
+body[data-pane=side] #main{display:none}
+.two{grid-template-columns:minmax(0,1fr)}
+.brand span{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-pane="main">
+<div id="app">
+  <header id="top">
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="3" width="22" height="22" rx="5" fill="#fff"/><path d="M8 14.5l4 4 8-9" stroke="#1d3fd0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="20" width="16" height="3" rx="1.5" fill="#ffe14a"/></svg><span>Lerncoach</span></div>
+    <label for="topicSel" class="vh">Thema wählen</label>
+    <select id="topicSel" hidden></select>
+    <button type="button" id="newBtn" class="hb ico" aria-label="Neues Thema" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="dsk">Neues Thema</span></button>
+    <span class="sp"></span>
+    <button type="button" id="keyBtn" class="hb ico" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg><span class="lbl">Coach einrichten</span></button>
+    <span id="tabs" role="tablist" hidden>
+      <button type="button" class="hb" role="tab" data-pane="side">Material</button>
+      <button type="button" class="hb" role="tab" data-pane="main">Coach</button>
+    </span>
+    <claude-share></claude-share>
+  </header>
+
+  <aside id="side" aria-label="Thema und Material"></aside>
+
+  <main id="main">
+    <section id="boot" class="center"><p id="loadmsg">Lerncoach wird geladen …</p></section>
+
+    <section id="setup" hidden>
+      <div class="col">
+        <h1 id="sTitle">Was willst du lernen?</h1>
+        <p class="lead">Gib deinem Coach die Lernziele und deine Unterlagen. Er erklärt Schritt für Schritt, stellt Verständnisfragen, prüft dich mit Quiz und merkt sich, was schon sitzt.</p>
+        <form id="fForm" class="card" novalidate>
+          <div class="two">
+            <label for="fName">Thema<input id="fName" autocomplete="off" placeholder="z. B. Kryptologie"></label>
+            <label for="fExam">Prüfungsdatum <small>optional</small><input id="fExam" type="date"></label>
+          </div>
+          <label for="fGoals">Lernziele <small>eines pro Zeile. Leer lassen, dann leitet der Coach sie aus den Dossiers ab.</small><textarea id="fGoals" rows="6" placeholder="Ich kann die Caesar-Verschlüsselung anwenden.&#10;Ich kann erklären, warum die Häufigkeitsanalyse funktioniert."></textarea></label>
+          <div id="fDrop" class="drop">
+            <b>Dossiers hierher ziehen</b>
+            <span>PDF, Word, PowerPoint, Text oder Fotos von Arbeitsblättern</span>
+            <span class="row c"><button type="button" id="fPick">Dateien wählen</button><button type="button" id="fPaste" class="ghost">Text einfügen</button></span>
+            <input type="file" id="fFile" multiple hidden>
+          </div>
+          <ul id="fList" class="files"></ul>
+          <p id="fMsg" class="msgline" role="status"></p>
+          <div class="row">
+            <button id="fGo" class="pri">Coach starten</button>
+            <button type="button" id="fDemo" class="ghost">Beispiel laden: Kryptologie</button>
+            <button type="button" id="fImport" class="ghost" hidden>Sicherung laden</button>
+            <button type="button" id="fCancel" class="ghost" hidden>Abbrechen</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="chat" hidden>
+      <div id="log" aria-live="polite"></div>
+      <div id="dock">
+        <div id="quick" class="scroll"></div>
+        <form id="ask">
+          <label for="q" class="vh">Nachricht an den Coach</label>
+          <textarea id="q" rows="1" placeholder="Antwort oder Frage …"></textarea>
+          <button id="send" class="pri">Senden</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="quiz" hidden><div class="col" id="qz"></div></section>
+  </main>
+</div>
+<dialog id="dlg"></dialog>
+<input type="file" id="impFile" accept=".json,application/json" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(x,c,fn)=>{const b=el('button',c,x);b.type='button';if(fn)b.onclick=fn;return b};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const LV=['Neu','Kennengelernt','Geübt','Sitzt'];
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const MAXCTX=120000,CHUNK=90000;
+const ACCEPT='.pdf,.docx,.pptx,.txt,.md,.markdown,.html,.htm,.csv,.json,.tex,image/*';
+const LIB={pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',pdfw:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',docx:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',zip:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'};
+
+const RULES=`Du bist mein persönlicher Lerncoach. Du bringst mir das Lernthema unten bei, bis ich alle Lernziele sicher beherrsche.
+
+So arbeitest du:
+- Grundlage sind meine Dossiers und Lernziele. Halte dich an Begriffe, Notation und Methoden aus den Dossiers. Wenn du etwas ergänzt, das nicht in den Dossiers steht, kennzeichne es mit «Ergänzung:».
+- Unterrichte in kleinen Schritten: kurze Erklärung (höchstens etwa 180 Wörter), ein konkretes Beispiel, dann genau EINE Verständnisfrage oder kleine Übungsaufgabe. Danach hörst du auf und wartest auf meine Antwort.
+- Wenn ich antworte: Sag klar, was richtig und was falsch ist, erkläre Fehler freundlich und präzise. Gib bei Übungen zuerst Hinweise statt sofort die Lösung.
+- Überprüfe mein Verständnis aktiv und rufe danach das Werkzeug fortschritt_setzen auf (1 = erklärt bekommen, 2 = teilweise richtig oder mit Hilfe, 3 = selbständig und sicher richtig). Setze 3 erst, wenn ich eine Aufgabe ohne Hilfe richtig gelöst habe.
+- Den aktuellen Lernstand und das heutige Datum findest du jeweils im «Hinweis der App» bei meiner letzten Nachricht.
+- Nimm als Nächstes das Lernziel mit dem tiefsten Lernstand. Nenne zu Beginn jedes neuen Schritts das Kürzel, z. B. «Z2».
+- Berücksichtige das Prüfungsdatum: Je näher die Prüfung, desto mehr Fokus auf Prüfungsaufgaben und Lücken.
+- Sei ermutigend, aber ehrlich. Keine Floskeln.
+- Wenn ich vom Thema abweiche, hilf kurz und führe mich zurück zu den Lernzielen.
+- Schreibe auf Deutsch mit Schweizer Rechtschreibung («ss» statt «ß»). Formatiere mit Markdown: **fett** für Fachbegriffe, Listen, Tabellen, \`Code\` für Rechnungen oder Chiffren.`;
+
+const START='Starte das Coaching: Begrüsse mich kurz (höchstens zwei Sätze). Zeig mir dann die Lernziele als Tabelle (Kürzel, Lernziel, worum es geht in einem kurzen Satz) und schlag eine sinnvolle Reihenfolge vor. Beginne danach direkt mit dem ersten Lernziel: kurze Erklärung, ein Beispiel, eine Verständnisfrage.';
+
+const DEMO={name:'Kryptologie (Beispiel)',goals:[
+'Ich kann die Begriffe Klartext, Geheimtext, Schlüssel, Verschlüsselung und Entschlüsselung erklären.',
+'Ich kann Texte mit der Caesar-Verschlüsselung ver- und entschlüsseln und erklären, warum sie unsicher ist.',
+'Ich kann eine monoalphabetische Substitution mit der Häufigkeitsanalyse angreifen.',
+'Ich kann die Vigenère-Verschlüsselung anwenden und erklären, warum sie besser gegen die Häufigkeitsanalyse schützt.',
+'Ich kann den Unterschied zwischen symmetrischer und asymmetrischer Verschlüsselung erklären.',
+'Ich kann das Prinzip von Kerckhoffs erklären.'],
+doc:{name:'Kryptologie – Grundlagen (Beispiel-Dossier)',text:`1. Grundbegriffe
+Die Kryptologie ist die Wissenschaft vom Verschlüsseln. Sie besteht aus der Kryptographie (Verfahren zum Verschlüsseln entwickeln) und der Kryptoanalyse (Verfahren knacken).
+- Klartext: die lesbare Nachricht.
+- Geheimtext (Chiffrat): die verschlüsselte Nachricht.
+- Schlüssel: die geheime Information, die bestimmt, wie verschlüsselt wird.
+- Verschlüsselung: Klartext + Schlüssel ergibt Geheimtext. Entschlüsselung: Geheimtext + Schlüssel ergibt Klartext.
+Prinzip von Kerckhoffs (1883): Die Sicherheit eines Verfahrens darf nur von der Geheimhaltung des Schlüssels abhängen, nicht von der Geheimhaltung des Verfahrens.
+
+2. Caesar-Verschlüsselung
+Jeder Buchstabe wird um eine feste Anzahl Stellen im Alphabet verschoben. Bei Verschiebung 3 wird A zu D, B zu E, ..., X zu A, Y zu B, Z zu C.
+Beispiel: Klartext HALLO mit Schlüssel 3 ergibt den Geheimtext KDOOR.
+Mit Zahlen (A=0, ..., Z=25): c = (m + k) mod 26 und m = (c - k) mod 26.
+Es gibt nur 25 sinnvolle Schlüssel. Ein Angreifer kann alle durchprobieren (Brute-Force-Angriff). Die Caesar-Verschlüsselung ist deshalb unsicher.
+
+3. Monoalphabetische Substitution
+Jeder Buchstabe wird durch einen beliebigen anderen ersetzt; der Schlüssel ist eine Permutation des Alphabets. Es gibt 26! (etwa 4 mal 10 hoch 26) Schlüssel, zu viele zum Durchprobieren.
+Trotzdem ist das Verfahren unsicher: Jeder Klartextbuchstabe wird immer durch denselben Geheimtextbuchstaben ersetzt. Die Buchstabenhäufigkeiten der Sprache bleiben erhalten.
+Häufigkeitsanalyse: Im Deutschen ist E mit etwa 17 % der häufigste Buchstabe, danach folgen N (ca. 10 %), I, S, R, A und T. Der häufigste Buchstabe im Geheimtext steht daher wahrscheinlich für E. Mit häufigen Buchstabenpaaren (ER, EN, CH) und typischen Wörtern (DER, DIE, UND) lässt sich der Rest erschliessen.
+
+4. Vigenère-Verschlüsselung
+Polyalphabetisches Verfahren: Ein Schlüsselwort wird wiederholt unter den Klartext geschrieben. Jeder Buchstabe wird um den Wert des darunterstehenden Schlüsselbuchstabens verschoben (A=0, B=1, ...).
+Beispiel: Klartext ANGRIFF, Schlüsselwort KEY, also KEYKEYK.
+A+K=K, N+E=R, G+Y=E, R+K=B, I+E=M, F+Y=D, F+K=P. Geheimtext: KREBMDP.
+Derselbe Klartextbuchstabe kann zu verschiedenen Geheimtextbuchstaben werden (die beiden F werden zu D und P). Die Häufigkeiten werden dadurch verwischt; eine einfache Häufigkeitsanalyse funktioniert nicht mehr.
+Schwäche: Das Schlüsselwort wiederholt sich. Kennt man die Schlüssellänge (z. B. mit der Kasiski-Methode über wiederkehrende Buchstabenfolgen), zerfällt der Text in mehrere Caesar-Verschlüsselungen, die man einzeln mit der Häufigkeitsanalyse knackt.
+
+5. Symmetrische und asymmetrische Verfahren
+Symmetrisch: Sender und Empfänger benutzen denselben geheimen Schlüssel (z. B. Caesar, Vigenère, heute AES). Problem: Der Schlüssel muss vorher sicher ausgetauscht werden (Schlüsselaustauschproblem). Für n Personen, die paarweise geheim kommunizieren wollen, braucht es n(n-1)/2 Schlüssel.
+Asymmetrisch: Jede Person hat ein Schlüsselpaar aus öffentlichem und privatem Schlüssel. Man verschlüsselt mit dem öffentlichen Schlüssel des Empfängers; nur dessen privater Schlüssel kann entschlüsseln. Beispiel: RSA. Die Sicherheit von RSA beruht darauf, dass es praktisch unmöglich ist, eine sehr grosse Zahl in ihre zwei Primfaktoren zu zerlegen.
+In der Praxis kombiniert man beides (hybride Verschlüsselung): Mit einem asymmetrischen Verfahren wird ein symmetrischer Schlüssel ausgetauscht, mit dem dann die eigentlichen Daten schnell verschlüsselt werden.`}};
+
+const st={topics:[],dossiers:[],cur:null,view:'boot',busy:false,pending:[],reading:[],ac:null,stream:null,quiz:null,creating:false};
+let back=null,samp;
+const CL=window.claude;
+const onClaude=!!(CL&&CL.use);
+const use=n=>onClaude?Promise.resolve().then(()=>CL.use(n)).catch(()=>null):Promise.resolve(null);
+
+/* Ausserhalb von claude.ai: Claude-API mit eigenem Schlüssel (offizielles SDK) */
+const SDK='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.14.0/+esm';
+const MODELS=[['claude-opus-5-5','Claude Opus 5.5 (beste Qualität)'],['claude-sonnet-5-5','Claude Sonnet 5.5 (günstiger)'],['claude-haiku-5-5','Claude Haiku 5.5 (am günstigsten)']];
+const KEYK='lerncoach.apikey',MODK='lerncoach.model';
+const api={key:'',model:'claude-opus-5-5',mod:null,client:null,clientKey:''};
+try{api.key=localStorage.getItem(KEYK)||'';const m=localStorage.getItem(MODK);if(MODELS.some(x=>x[0]===m))api.model=m}catch(e){}
+let sdkP=null;
+const SDKcls=()=>api.mod&&(api.mod.default||api.mod.Anthropic);
+async function apiClient(key){
+  if(!sdkP)sdkP=import(SDK).catch(()=>{sdkP=null;throw new Error('Das Claude-SDK konnte nicht geladen werden. Bist du online?')});
+  api.mod=await sdkP;const A=SDKcls();
+  if(key!==undefined)return new A({apiKey:key,dangerouslyAllowBrowser:true});
+  if(!api.client||api.clientKey!==api.key){api.client=new A({apiKey:api.key,dangerouslyAllowBrowser:true});api.clientKey=api.key}
+  return api.client;
+}
+function apiErr(e){
+  const A=SDKcls();
+  if(A){
+    if(e instanceof A.APIUserAbortError)return Object.assign(new Error('Abgebrochen.'),{name:'AbortError'});
+    if(e instanceof A.AuthenticationError)return{code:'bad_key',message:'Der API-Schlüssel wurde abgelehnt. Prüfe ihn unter «Coach einrichten».'};
+    if(e instanceof A.PermissionDeniedError)return{message:'Dieser API-Schlüssel hat keinen Zugriff auf das gewählte Modell.'};
+    if(e instanceof A.NotFoundError)return{message:'Modell nicht gefunden. Wähle unter «Coach einrichten» ein anderes.'};
+    if(e instanceof A.RateLimitError)return{code:'rate_limited'};
+    if(e instanceof A.BadRequestError)return{code:'bad_request',message:'Die Claude-API hat die Anfrage abgelehnt: '+(e.message||'')};
+    if(e instanceof A.APIConnectionError)return{message:'Keine Verbindung zur Claude-API. Bist du online?'};
+    if(e instanceof A.APIError)return{message:'Fehler der Claude-API ('+(e.status||'?')+'): '+(e.message||'')};
+  }
+  return e;
+}
+const toImg=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const s=String(r.result);ok({type:'image',source:{type:'base64',media_type:b.type||'image/jpeg',data:s.slice(s.indexOf(',')+1)}})};r.onerror=()=>no(new Error('Bild konnte nicht gelesen werden'));r.readAsDataURL(b)});
+/* Nach einem Modellwechsel mitten in der Antwort (fallback-Block): davor nur Text zurückschicken */
+const echo=c=>{const k=c.map(b=>b.type).lastIndexOf('fallback');return k<0?c:c.filter((b,i)=>i>=k||b.type==='text')};
+async function apiRun(input,opts={},key){
+  const k=key!==undefined?key:api.key;if(!k)throw{code:'no_key'};
+  const client=key!==undefined?await apiClient(key):await apiClient();
+  const messages=typeof input==='string'?[{role:'user',content:input}]:input.map(m=>({role:m.role,content:m.content}));
+  if(opts.cacheFirst&&messages.length>1&&typeof messages[0].content==='string')messages[0]={role:'user',content:[{type:'text',text:messages[0].content,cache_control:{type:'ephemeral'}}]};
+  if(opts.images&&opts.images.length){const last=messages[messages.length-1];last.content=[...await Promise.all(opts.images.map(toImg)),{type:'text',text:String(last.content)}]}
+  const tools=(opts.tools||[]).map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema||{type:'object',properties:{}},eager_input_streaming:true}));
+  const oc={effort:opts.effort||(opts.modelTier==='quick'?'low':opts.modelTier==='complex'?'high':'medium')};
+  if(opts.schema)oc.format={type:'json_schema',schema:opts.schema};
+  let text='',truncated=false;
+  for(let turn=0;turn<6;turn++){
+    const params={model:api.model,max_tokens:64000,messages,output_config:oc};
+    if(tools.length)params.tools=tools;
+    if(api.model!=='claude-haiku-5-5'){params.betas=['server-side-fallback-2026-07-01'];params.fallbacks='default'}
+    const base=text?text+'\n\n':'';let cur='',msg;
+    try{
+      const stream=client.beta.messages.stream(params,{signal:opts.signal});
+      stream.on('text',d=>{cur+=d;if(opts.onText)opts.onText({text:base+cur,delta:d})});
+      msg=await stream.finalMessage();
+    }catch(e){const x=apiErr(e);if(cur&&x&&typeof x==='object')x.text=base+cur;throw x}
+    const out=msg.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+    if(out)text=base+out;
+    if(msg.stop_reason==='refusal'){text+=(text?'\n\n':'')+'*Dazu kann der Coach leider nicht antworten.*';break}
+    if(msg.stop_reason==='max_tokens'){truncated=true;break}
+    if(msg.stop_reason==='pause_turn'){messages.push({role:'assistant',content:echo(msg.content)});continue}
+    const fb=msg.content.map(b=>b.type).lastIndexOf('fallback');
+    const uses=msg.content.filter((b,i)=>b.type==='tool_use'&&i>fb);
+    if(msg.stop_reason!=='tool_use'||!uses.length)break;
+    messages.push({role:'assistant',content:echo(msg.content)});
+    const results=[];
+    for(const u of uses){
+      const t=(opts.tools||[]).find(x=>x.name===u.name);
+      if(!t){results.push({type:'tool_result',tool_use_id:u.id,is_error:true,content:'Unbekanntes Werkzeug'});continue}
+      if(!u.input||typeof u.input!=='object'){results.push({type:'tool_result',tool_use_id:u.id,is_error:true,content:JSON.stringify({INVALID_JSON:JSON.stringify(u.input)})});continue}
+      try{results.push({type:'tool_result',tool_use_id:u.id,content:JSON.stringify(await t.execute(u.input))})}
+      catch(e){results.push({type:'tool_result',tool_use_id:u.id,is_error:true,content:String(e&&e.message||e)})}
+    }
+    messages.push({role:'user',content:results});
+  }
+  return{text,truncated};
+}
+function parseJson(s){
+  s=String(s||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');
+  try{return JSON.parse(s)}catch(e){}
+  const a=s.indexOf('{'),b=s.lastIndexOf('}');
+  if(a>=0&&b>a){try{return JSON.parse(s.slice(a,b+1))}catch(e){}}
+  throw new Error('Die Antwort war kein gültiges JSON. Versuch es nochmals.');
+}
+apiRun.json=async(prompt,opts={})=>{
+  let r;
+  try{r=await apiRun(prompt,opts)}
+  catch(e){if(opts.schema&&e&&e.code==='bad_request')r=await apiRun(prompt,{...opts,schema:null});else throw e}
+  return parseJson(r.text);
+};
+apiRun.limits=async()=>({images:true});
+const getSample=async()=>{if(!onClaude)return api.key?apiRun:null;if(samp===undefined)samp=await use('sample');return samp};
+/* JSON-Anfrage; das Schema nutzt nur der API-Modus */
+const J=(s,prompt,opts,schema)=>s===apiRun?s.json(prompt,{...opts,schema}):s.json(prompt,opts);
+const SCH={
+  goals:{type:'object',properties:{lernziele:{type:'array',items:{type:'string'}}},required:['lernziele'],additionalProperties:false},
+  quiz:{type:'object',properties:{fragen:{type:'array',items:{type:'object',properties:{ziel:{type:'string'},typ:{type:'string',enum:['mc','offen']},frage:{type:'string'},optionen:{type:'array',items:{type:'string'}},richtig:{type:'integer'},musterloesung:{type:'string'},erklaerung:{type:'string'}},required:['ziel','typ','frage','optionen','richtig','musterloesung','erklaerung'],additionalProperties:false}}},required:['fragen'],additionalProperties:false},
+  grade:{type:'object',properties:{punkte:{type:'integer'},feedback:{type:'string'}},required:['punkte','feedback'],additionalProperties:false}
+};
+const curT=()=>st.topics.find(t=>t.id===st.cur)||null;
+const docsOf=t=>st.dossiers.filter(d=>d.topic===t.id).sort((a,b)=>a.added-b.added);
+const lines=s=>s.split('\n').map(x=>x.replace(/^\s*([-*•]|\d+[.)])\s*/,'').trim()).filter(Boolean);
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* Datum */
+const parseD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtD=s=>{const a=parseD(s);return WD[a.getDay()]+' '+a.getDate()+'.'+(a.getMonth()+1)+'.'+a.getFullYear()};
+const today=()=>{const n=new Date();return WD[n.getDay()]+' '+n.getDate()+'.'+(n.getMonth()+1)+'.'+n.getFullYear()};
+const daysLeft=s=>{if(!s)return null;const n=new Date();return Math.round((parseD(s)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
+const examTxt=t=>{const d=daysLeft(t.exam);if(d==null)return 'Kein Prüfungsdatum gesetzt';if(d>1)return 'Prüfung in '+d+' Tagen · '+fmtD(t.exam);if(d===1)return 'Prüfung morgen · '+fmtD(t.exam);if(d===0)return 'Prüfung heute – viel Erfolg!';return 'Prüfung war am '+fmtD(t.exam)};
+const pagesTxt=s=>{const p=Math.max(1,Math.round(s.length/2500));return 'ca. '+p+(p===1?' Seite':' Seiten')};
+
+/* Markdown → DOM (nur Textknoten, kein HTML aus Antworten) */
+const LI=/^\s*([-*+•]|\d+[.)])\s+/;
+const isRow=s=>/^\s*\|.*\|\s*$/.test(s);
+const isSep=s=>/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(s);
+const cells=s=>s.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim());
+function inl(n,s){
+  const re=/\*\*(.+?)\*\*|`([^`]+)`|==(.+?)==|\*(?![\s*])([^*]+?)\*/g;let last=0,m;
+  while((m=re.exec(s))){
+    if(m.index>last)n.append(s.slice(last,m.index));
+    let e;
+    if(m[1]!=null){e=el('strong');inl(e,m[1])}
+    else if(m[2]!=null)e=el('code','',m[2]);
+    else if(m[3]!=null){e=el('mark');inl(e,m[3])}
+    else{e=el('em');inl(e,m[4])}
+    n.append(e);last=re.lastIndex;
+  }
+  if(last<s.length)n.append(s.slice(last));
+}
+function md(src){
+  const f=document.createDocumentFragment(),L=String(src||'').replace(/\r/g,'').split('\n');let i=0;
+  while(i<L.length){
+    const l=L[i];let m;
+    if(/^\s*```/.test(l)){const b=[];i++;while(i<L.length&&!/^\s*```/.test(L[i]))b.push(L[i++]);i++;const p=el('pre');p.append(el('code','',b.join('\n')));f.append(p);continue}
+    if(!l.trim()){i++;continue}
+    if((m=l.match(/^\s*(#{1,6})\s+(.*)$/))){const h=el('h'+Math.min(6,m[1].length+2));inl(h,m[2].replace(/\s*#+\s*$/,''));f.append(h);i++;continue}
+    if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){f.append(el('hr'));i++;continue}
+    if(isRow(l)&&i+1<L.length&&isSep(L[i+1])){
+      const rows=[cells(l)];i+=2;while(i<L.length&&isRow(L[i]))rows.push(cells(L[i++]));
+      const w=el('div','scroll'),tb=el('table'),th=el('thead'),tr=el('tr'),bd=el('tbody');
+      rows[0].forEach(c=>{const x=el('th');inl(x,c);tr.append(x)});th.append(tr);
+      rows.slice(1).forEach(r=>{const r2=el('tr');rows[0].forEach((_,j)=>{const x=el('td');inl(x,r[j]||'');r2.append(x)});bd.append(r2)});
+      tb.append(th,bd);w.append(tb);f.append(w);continue;
+    }
+    if(/^\s*>/.test(l)){const b=[];while(i<L.length&&/^\s*>/.test(L[i]))b.push(L[i++].replace(/^\s*>\s?/,''));const q=el('blockquote');q.append(md(b.join('\n')));f.append(q);continue}
+    if(LI.test(l)){
+      const ord=/^\s*\d/.test(l),list=el(ord?'ol':'ul');if(ord)list.start=parseInt(l,10)||1;
+      while(i<L.length&&LI.test(L[i])&&/^\s*\d/.test(L[i])===ord){
+        const li=el('li');inl(li,L[i].replace(LI,''));i++;
+        while(i<L.length&&/^\s{2,}\S/.test(L[i])&&!LI.test(L[i])){li.append(' ');inl(li,L[i].trim());i++}
+        list.append(li);
+      }
+      f.append(list);continue;
+    }
+    const p=el('p');let first=true;
+    while(i<L.length&&L[i].trim()&&!/^\s*(```|#{1,6}\s|>)/.test(L[i])&&!LI.test(L[i])&&!(isRow(L[i])&&isSep(L[i+1]||''))){if(!first)p.append(el('br'));inl(p,L[i]);first=false;i++}
+    if(first){inl(p,L[i]);i++}
+    f.append(p);
+  }
+  return f;
+}
+
+/* Speicher: Claude-Konto (db) oder Browser */
+const local={name:'local',key:'lerncoach.v1',
+  async load(){try{const d=JSON.parse(localStorage.getItem(this.key)||'{}');return{topics:d.topics||[],dossiers:d.dossiers||[]}}catch(e){return{topics:[],dossiers:[]}}},
+  dump(){try{localStorage.setItem(this.key,JSON.stringify({topics:st.topics,dossiers:st.dossiers}))}catch(e){if(!this.warned){this.warned=1;toast(e&&e.name==='QuotaExceededError'?'Browser-Speicher voll: Daten konnten nicht gesichert werden.':'In dieser Ansicht kann nichts dauerhaft gespeichert werden.')}}},
+  async putTopic(){this.dump()},async delTopic(){this.dump()},async putDossier(){this.dump()},async delDossier(){this.dump()}};
+function remote(db,id){
+  const base=db.doc('data/users/'+id+'/lc'),T=base.collection('topics'),D=base.collection('dossiers');
+  return{name:'db',
+    async load(){const[a,b]=await Promise.all([T.get(),D.get()]);return{topics:a.docs.map(d=>({...clone(d.data()),id:d.id})),dossiers:b.docs.map(d=>({...clone(d.data()),id:d.id}))}},
+    putTopic:t=>T.doc(t.id).set(clone(t)),delTopic:id=>T.doc(id).delete(),
+    putDossier:d=>D.doc(d.id).set(clone(d)),delDossier:id=>D.doc(id).delete()};
+}
+const W={};
+function saveErr(e){const c=e&&e.code;toast(c==='quota_exceeded'?'Speicher voll: Lösche alte Themen oder Dossiers.':c==='invalid_argument'?'Konnte nicht gespeichert werden (zu gross oder keine Schreibrechte).':'Speichern fehlgeschlagen. Bitte später nochmals versuchen.')}
+function put(kind,obj){const k=kind+obj.id,w=W[k]||(W[k]={busy:false,dirty:false});w.dirty=true;if(!w.busy)flush(k,kind,obj.id)}
+async function flush(k,kind,id){
+  const w=W[k];w.busy=true;
+  while(w.dirty){
+    w.dirty=false;const o=(kind==='t'?st.topics:st.dossiers).find(x=>x.id===id);if(!o)break;
+    const go=()=>kind==='t'?back.putTopic(o):back.putDossier(o);
+    try{await go()}catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,800+Math.random()*800));try{await go()}catch(e2){saveErr(e2)}}else saveErr(e)}
+  }
+  w.busy=false;
+}
+async function del(kind,id){try{await(kind==='t'?back.delTopic(id):back.delDossier(id))}catch(e){saveErr(e)}}
+function trim(t){
+  if(t.chat.length>80)t.chat=t.chat.slice(-80);
+  for(const m of t.chat)if(m.t.length>12000)m.t=m.t.slice(0,12000)+' …';
+  while(JSON.stringify(t).length>180000&&t.chat.length>4)t.chat.shift();
+}
+function addDossier(t,name,text){
+  const parts=[];for(let i=0;i<text.length;i+=CHUNK)parts.push(text.slice(i,i+CHUNK));
+  parts.forEach((p,i)=>{const d={id:uid(),topic:t.id,name:parts.length>1?name+' (Teil '+(i+1)+'/'+parts.length+')':name,text:p,added:Date.now()+i};st.dossiers.push(d);put('d',d)});
+}
+
+/* Toast */
+let tt;
+function toast(msg,undo){
+  const b=$('#toast');b.replaceChildren(el('span','',msg));
+  if(undo)b.append(btn('Rückgängig','',()=>{undo();b.classList.remove('on')}));
+  b.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>b.classList.remove('on'),undo?7000:4000);
+}
+function errMsg(e){
+  const c=e&&e.code;
+  if(c==='no_sample'||c==='no_key')return onClaude?'Der Coach ist hier gerade nicht verfügbar. Lade die Seite neu und erlaube ihr, Claude zu fragen.':'Für den Coach braucht es einen API-Schlüssel. Tippe oben auf «Coach einrichten».';
+  if(c==='not_granted')return 'Der Coach wurde nicht freigegeben. Erlaube der Seite, Claude zu fragen, und versuch es nochmals.';
+  if(c==='rate_limited')return 'Gerade zu viele Anfragen. Warte kurz und versuch es dann nochmals.';
+  if((e&&e.name==='AbortError')||c==='aborted')return 'Abgebrochen.';
+  return (e&&e.message)?String(e.message):'Der Coach konnte nicht antworten. Versuch es nochmals.';
+}
+
+/* Dateien lesen */
+const libs={};
+const lib=src=>libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];no(new Error('Lesemodul konnte nicht geladen werden'))};document.head.append(s)}));
+async function shrink(blob,max=1600){
+  const bmp=await createImageBitmap(blob),k=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+}
+async function ocr(blob,what){
+  const s=await getSample();if(!s)throw{code:'no_sample'};
+  const lim=s.limits?await s.limits().catch(()=>null):null;
+  if(!lim||!lim.images)throw new Error('Bilder kann der Coach hier nicht lesen');
+  const r=await s('Transkribiere den gesamten Text auf diesem Bild ('+what+') vollständig und originalgetreu als Markdown. Beschreibe Abbildungen, Tabellen, Diagramme und Formeln knapp in Worten. Gib nur das Transkript aus, ohne Einleitung.',{images:[blob],modelTier:'default',cache:false});
+  return r.text||'';
+}
+async function readPdf(f,say){
+  say('PDF wird gelesen …');await lib(LIB.pdf);await lib(LIB.pdfw);
+  const P=window.pdfjsLib;P.GlobalWorkerOptions.workerSrc=LIB.pdfw;
+  const pdf=await P.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise;
+  const out=[];let chars=0;
+  for(let n=1;n<=pdf.numPages;n++){
+    say('Seite '+n+' von '+pdf.numPages);
+    const c=await(await pdf.getPage(n)).getTextContent();let s='';
+    for(const it of c.items)s+=(it.str||'')+(it.hasEOL?'\n':'');
+    s=s.replace(/[ \t]+\n/g,'\n').trim();chars+=s.length;out.push('--- Seite '+n+' ---\n'+s);
+  }
+  if(chars/pdf.numPages>60)return out.join('\n\n');
+  const max=Math.min(pdf.numPages,12),scan=[];
+  try{
+    for(let n=1;n<=max;n++){
+      say('Scan: Seite '+n+' von '+max+' wird erkannt …');
+      const pg=await pdf.getPage(n),vp=pg.getViewport({scale:1.5}),cv=document.createElement('canvas');
+      cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+      const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));
+      scan.push('--- Seite '+n+' ---\n'+await ocr(b,'Seite '+n+' eines gescannten Dossiers'));
+    }
+  }catch(e){throw new Error('PDF ohne Text (Scan) – konnte nicht erkannt werden')}
+  if(pdf.numPages>max)scan.push('[Nur die ersten '+max+' Seiten wurden erkannt.]');
+  return scan.join('\n\n');
+}
+async function readFile(f,say){
+  const ext=(f.name.split('.').pop()||'').toLowerCase();
+  if(f.type.startsWith('image/')||/^(png|jpe?g|webp|gif|heic|heif)$/.test(ext)){
+    say('Coach liest das Bild …');let b;
+    try{b=await shrink(f)}catch(e){throw new Error('Bildformat nicht lesbar – als JPG oder PNG speichern')}
+    return await ocr(b,'Foto einer Lernunterlage');
+  }
+  if(ext==='pdf')return await readPdf(f,say);
+  if(ext==='docx'){say('Word wird gelesen …');await lib(LIB.docx);return(await window.mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+  if(ext==='pptx'){
+    say('Folien werden gelesen …');await lib(LIB.zip);
+    const z=await window.JSZip.loadAsync(await f.arrayBuffer());
+    const ns=Object.keys(z.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>parseInt(a.match(/\d+/),10)-parseInt(b.match(/\d+/),10));
+    const out=[];
+    for(const[i,n]of ns.entries()){
+      const x=new DOMParser().parseFromString(await z.file(n).async('string'),'application/xml');
+      const ps=[...x.getElementsByTagName('a:p')].map(p=>[...p.getElementsByTagName('a:t')].map(t=>t.textContent).join('')).filter(Boolean);
+      out.push('--- Folie '+(i+1)+' ---\n'+ps.join('\n'));
+    }
+    return out.join('\n\n');
+  }
+  if(/^(doc|ppt|xls|xlsx|pages|key|odt|odp|zip)$/.test(ext))throw new Error('Format geht nicht – bitte als PDF oder DOCX speichern');
+  const txt=await f.text();
+  if(/^html?$/.test(ext))return new DOMParser().parseFromString(txt,'text/html').body.textContent||'';
+  return txt;
+}
+async function addFiles(files,t){
+  for(const f of files){
+    const p={id:uid(),name:f.name.replace(/\.[^.]+$/,'')||f.name,status:'wird gelesen …',text:'',ok:false,err:false};
+    const draw=()=>t?renderSide():renderPending();
+    (t?st.reading:st.pending).push(p);draw();
+    try{
+      p.text=String(await readFile(f,s=>{p.status=s;draw()})).replace(/\u0000/g,'').trim();
+      if(!p.text)throw new Error('Kein Text gefunden');
+      p.ok=true;p.status=pagesTxt(p.text);
+    }catch(e){p.err=true;p.status=errMsg(e)}
+    if(t){
+      st.reading=st.reading.filter(x=>x!==p);
+      if(p.ok){addDossier(t,p.name,p.text);t.chat.push({r:'s',t:'Neues Dossier: '+p.name,ts:Date.now()});put('t',t);if(st.view==='chat'&&!st.busy)renderLog();toast('Dossier «'+p.name+'» hinzugefügt.')}
+      else toast(p.name+': '+p.status);
+    }
+    draw();
+  }
+}
+
+/* Coach */
+/* Stabiler Teil (Lernziele, Dossiers) zuerst, damit er zwischengespeichert werden kann; Datum und Lernstand kommen zur letzten Nachricht */
+function ctxStable(t){
+  const ds=docsOf(t),total=ds.reduce((s,d)=>s+d.text.length,0),k=total>MAXCTX?MAXCTX/total:1;
+  let s='# Lernthema: '+t.name;
+  s+='\n\n## Lernziele\n'+(t.goals.length?t.goals.map(g=>g.id+': '+g.text).join('\n'):'Noch keine Lernziele.');
+  s+='\n\n## Dossiers\n'+(ds.length?ds.map(x=>'<dossier name="'+x.name.replace(/"/g,"'")+'">\n'+(k<1?x.text.slice(0,Math.floor(x.text.length*k))+'\n[… gekürzt]':x.text)+'\n</dossier>').join('\n\n'):'Keine Dossiers hochgeladen. Stütze dich auf solides Fachwissen auf Gymnasialniveau und sag mir das.');
+  return s;
+}
+function ctxNow(t){
+  const d=daysLeft(t.exam);
+  return '[Hinweis der App: aktueller Stand]\nHeute: '+today()+(t.exam?'\nPrüfung: '+fmtD(t.exam)+' ('+(d>0?'in '+d+' Tagen':d===0?'heute':'bereits vorbei')+')':'\nPrüfungsdatum: nicht angegeben')
+    +'\nLernstand (0 bis 3):\n'+t.goals.map(g=>g.id+' '+g.lv+'/3 '+LV[g.lv]+(g.note?' (Notiz: '+g.note+')':'')).join('\n');
+}
+const context=t=>ctxStable(t)+'\n\n'+ctxNow(t);
+function convo(t){
+  const m=[{role:'user',content:RULES+'\n\n'+ctxStable(t)},{role:'assistant',content:'Verstanden. Ich kenne deine Lernziele und Dossiers und coache dich danach.'}];
+  for(const x of t.chat.slice(-30)){
+    const role=x.r==='a'?'assistant':'user',c=x.r==='s'?'[Hinweis der App] '+x.t:x.t,l=m[m.length-1];
+    if(l.role===role)l.content+='\n\n'+c;else m.push({role,content:c});
+  }
+  const last=m[m.length-1];
+  if(last.role==='user')last.content=ctxNow(t)+'\n\n'+last.content;
+  return m;
+}
+function progTool(t,notes){
+  return{name:'fortschritt_setzen',
+    description:'Speichert meinen Lernstand für ein Lernziel, nachdem du mein Verständnis überprüft hast. Stufen: 0 neu, 1 kennengelernt (erklärt bekommen), 2 geübt (teilweise richtig oder mit Hilfe), 3 sitzt (selbständig und sicher richtig).',
+    inputSchema:{type:'object',properties:{ziel:{type:'string',description:'Kürzel des Lernziels, z. B. Z2'},stufe:{type:'integer',minimum:0,maximum:3},notiz:{type:'string',description:'Ein kurzer Satz: was sitzt, was noch fehlt'}},required:['ziel','stufe']},
+    execute(i){
+      const g=t.goals.find(x=>x.id.toLowerCase()===String(i&&i.ziel||'').trim().toLowerCase());
+      if(!g)throw new Error('Unbekanntes Lernziel. Gültig: '+t.goals.map(x=>x.id).join(', '));
+      const lv=Math.max(0,Math.min(3,Math.round(Number(i.stufe)||0))),old=g.lv;
+      g.lv=lv;if(i.notiz)g.note=String(i.notiz).slice(0,240);
+      put('t',t);renderSide();
+      if(old!==lv)notes.push('Lernstand '+g.id+': '+LV[old]+' → '+LV[lv]);
+      return{gespeichert:true,ziel:g.id,stufe:lv};
+    }};
+}
+const dots=()=>el('span','dots','Coach denkt nach');
+function msgNode(m){
+  const d=el('div','msg '+m.r);
+  if(m.r==='u'){if(m.l){d.classList.add('act');d.append(el('span','',m.l))}else d.append(el('div','body',m.t))}
+  else if(m.r==='s')d.append(el('span','',m.t));
+  else{
+    d.append(el('div','who','Coach'));const b=el('div','body');b.append(m.t?md(m.t):dots());d.append(b);
+    if(m.t)d.append(btn('Kopieren','copy',e=>{const c=e.currentTarget;navigator.clipboard.writeText(m.t).then(()=>{c.textContent='Kopiert'},()=>toast('Kopieren nicht möglich.'))}));
+  }
+  return d;
+}
+function nearBottom(){const l=$('#log');return l.scrollHeight-l.scrollTop-l.clientHeight<140}
+function paint(node,a){const pin=nearBottom();node.querySelector('.body').replaceChildren(a.t?md(a.t):dots());if(pin){const l=$('#log');l.scrollTop=l.scrollHeight}}
+async function send(text,label){
+  const t=curT();if(!t||st.busy||!text)return;
+  body.dataset.pane='main';
+  const s=await getSample();
+  t.chat.push({r:'u',t:text,l:label||'',ts:Date.now()});
+  if(!s){t.chat.push({r:'s',t:errMsg({code:'no_sample'}),ts:Date.now()});put('t',t);renderLog();if(!onClaude)keyDlg();return}
+  const a={r:'a',t:'',ts:Date.now()},node=msgNode(a);
+  st.stream={t,node,a};st.busy=true;setBusy();renderLog();
+  const ac=new AbortController(),notes=[];st.ac=ac;
+  const extra=s===apiRun?{cacheFirst:true,effort:'medium'}:{};
+  try{
+    const r=await s(convo(t),{...extra,cache:false,signal:ac.signal,modelTier:'default',tools:[progTool(t,notes)],onText:({text})=>{a.t=text||'';paint(node,a)}});
+    a.t=(r&&r.text)||a.t;if(r&&r.truncated)a.t+='\n\n*(Antwort wurde gekürzt.)*';
+  }catch(e){if(e&&e.text&&!a.t)a.t=e.text;notes.push(errMsg(e))}
+  a.ts=Date.now();if(a.t.trim())t.chat.push(a);
+  for(const n of notes)t.chat.push({r:'s',t:n,ts:Date.now()});
+  st.busy=false;st.stream=null;st.ac=null;trim(t);put('t',t);setBusy();
+  if(st.view==='chat'&&st.cur===t.id)renderLog();renderSide();
+}
+async function suggestGoals(ds){
+  const s=await getSample();if(!s)throw{code:'no_sample'};
+  let txt=ds.map(d=>'<dossier name="'+d.name.replace(/"/g,"'")+'">\n'+d.text+'\n</dossier>').join('\n');
+  if(txt.length>MAXCTX)txt=txt.slice(0,MAXCTX)+'\n[… gekürzt]';
+  const v=await J(s,'Leite aus den folgenden Unterlagen 4 bis 10 konkrete, überprüfbare Lernziele für eine Prüfung ab. Formuliere jedes als «Ich kann …» auf Deutsch mit Schweizer Rechtschreibung (ss statt ß). Enthalten die Unterlagen selbst eine Liste von Lernzielen, übernimm diese möglichst wörtlich.\nAntworte nur mit JSON in dieser Form: {"lernziele":["Ich kann …"]}\n\n'+txt,{modelTier:'default',cache:false},SCH.goals);
+  const g=(v&&Array.isArray(v.lernziele)?v.lernziele:[]).filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim()).slice(0,15);
+  if(!g.length)throw new Error('Der Coach hat keine Lernziele gefunden.');
+  return g;
+}
+const QA=[['next','Weiter lernen'],['quiz','Quiz starten'],['easy','Einfacher erklären'],['task','Prüfungsaufgabe'],['sum','Zusammenfassung'],['plan','Lernplan']];
+function qa(k){
+  const t=curT();if(!t||st.busy)return;
+  if(k==='quiz')return startQuiz();
+  const d=daysLeft(t.exam);
+  const P={
+    next:'Mach mit dem nächsten Schritt weiter: Nimm das Lernziel mit dem tiefsten Lernstand, erkläre es kurz mit einem Beispiel und stell mir eine Verständnisfrage.',
+    easy:'Das habe ich noch nicht ganz verstanden. Erklär den letzten Punkt nochmals einfacher, mit einem Vergleich aus dem Alltag und einem Beispiel Schritt für Schritt.',
+    task:'Gib mir eine prüfungsähnliche Aufgabe zu einem Lernziel, das noch nicht sitzt. Warte auf meine Lösung und korrigiere sie dann wie eine Lehrperson, mit Punkten.',
+    sum:'Erstelle mir ein kompaktes Lernblatt zu allen Lernzielen: pro Lernziel die Kernaussagen, wichtige Begriffe und ein Mini-Beispiel. Markiere mit ==Leuchtstift==, was gemäss meinem Lernstand noch unsicher ist.',
+    plan:d!=null&&d>0?'Erstelle mir einen Lernplan von heute bis zur Prüfung am '+fmtD(t.exam)+'. Plane nach meinem Lernstand: Schwaches zuerst und öfter wiederholen, am Schluss eine Prüfungssimulation. Als Tabelle mit Tag, Lernziele, Methode und ungefährer Dauer.':'Erstelle mir einen Lernplan für die nächsten 7 Tage nach meinem Lernstand: Schwaches zuerst und öfter wiederholen. Als Tabelle mit Tag, Lernziele, Methode und ungefährer Dauer.'};
+  send(P[k],QA.find(x=>x[0]===k)[1]);
+}
+
+/* Quiz */
+function cleanQuiz(v,t){
+  const arr=v&&Array.isArray(v.fragen)?v.fragen:[];
+  return arr.filter(q=>q&&typeof q.frage==='string'&&q.frage.trim()).map(q=>{
+    const z=t.goals.find(g=>g.id.toLowerCase()===String(q.ziel||'').trim().toLowerCase());
+    const o={ziel:z?z.id:'',frage:q.frage,erkl:String(q.erklaerung||'')},r=Number(q.richtig);
+    if(q.typ==='mc'&&Array.isArray(q.optionen)&&q.optionen.length>=2&&Number.isInteger(r)&&r>=0&&r<q.optionen.length){
+      const opts=q.optionen.map((x,i)=>({x:String(x),r:i===r}));
+      for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+      o.typ='mc';o.opts=opts;
+    }else{o.typ='offen';o.muster=String(q.musterloesung||q.erklaerung||'')}
+    return o;
+  });
+}
+function qInfo(text,isErr){
+  const b=$('#qz');b.replaceChildren();
+  const c=el('div','empty');c.append(el('h2','',isErr?'Das hat nicht geklappt':'Quiz wird erstellt'));
+  const p=el('p');if(isErr)p.textContent=text;else p.append(dots());c.append(p);
+  const r=el('div','row c');if(isErr)r.append(btn('Nochmals versuchen','pri',startQuiz));
+  r.append(btn(isErr?'Zurück zum Coach':'Abbrechen','ghost',()=>{st.quiz=null;st.view='chat';renderAll()}));
+  c.append(r);b.append(c);
+}
+async function startQuiz(){
+  const t=curT();if(!t||st.busy)return;
+  body.dataset.pane='main';
+  const s=await getSample();if(!s){toast(errMsg({code:'no_sample'}));if(!onClaude)keyDlg();return}
+  const z={t:t.id,qs:[],i:0,res:[]};st.quiz=z;st.view='quiz';renderAll();qInfo();
+  const weak=[...t.goals].sort((a,b)=>a.lv-b.lv).slice(0,4).map(g=>g.id).join(', ');
+  const p='Erstelle ein Quiz mit 6 Fragen für mich. Fokus auf die Lernziele mit tiefem Lernstand ('+weak+'), decke aber wenn möglich mehrere Lernziele ab. Etwa 4 Multiple-Choice-Fragen (genau 4 Optionen, genau eine richtig, plausible Fehloptionen) und 2 offene Fragen (etwas berechnen, anwenden oder erklären; kurze Antwort möglich). Halte dich an Inhalte und Notation der Dossiers. Deutsch, Schweizer Rechtschreibung (ss statt ß).\nAntworte nur mit JSON in dieser Form:\n{"fragen":[{"ziel":"Z1","typ":"mc","frage":"…","optionen":["…","…","…","…"],"richtig":0,"musterloesung":"","erklaerung":"…"},{"ziel":"Z2","typ":"offen","frage":"…","optionen":[],"richtig":-1,"musterloesung":"…","erklaerung":"…"}]}\n"richtig" ist bei Multiple Choice die Position der richtigen Option ab 0.\n\n'+context(t);
+  try{
+    const v=await J(s,p,{modelTier:'default',cache:false},SCH.quiz);
+    if(st.quiz!==z)return;
+    z.qs=cleanQuiz(v,t);if(!z.qs.length)throw new Error('Das Quiz war leer. Versuch es nochmals.');
+    drawQ();
+  }catch(e){if(st.quiz===z)qInfo(errMsg(e),true)}
+}
+async function grade(q,a){
+  const s=await getSample();if(!s)throw{code:'no_sample'};
+  const v=await J(s,'Du korrigierst die Antwort einer Schülerin oder eines Schülers wie eine faire Lehrperson.\nFrage: '+q.frage+'\nMusterlösung: '+q.muster+'\nHintergrund: '+q.erkl+'\nAntwort: '+a+'\n\nBewerte: 2 = richtig (eigene Worte sind ok), 1 = teilweise richtig, 0 = falsch oder fehlt. Gib 2 bis 3 Sätze Feedback direkt an mich (du-Form): was stimmt, was fehlt. Deutsch, ss statt ß.\nAntworte nur mit JSON: {"punkte":0,"feedback":"…"}',{modelTier:'quick',cache:false},SCH.grade);
+  const p=Number(v&&v.punkte);if(![0,1,2].includes(p))throw new Error('Die Bewertung war unklar.');
+  return{punkte:p,feedback:String(v.feedback||'')};
+}
+function drawQ(){
+  const z=st.quiz,q=z.qs[z.i],box=$('#qz');box.replaceChildren();
+  const head=el('div','qhead');head.append(el('span','','Frage '+(z.i+1)+' von '+z.qs.length+(q.ziel?' · '+q.ziel:'')),btn('Quiz beenden','ghost',finishQuiz));
+  const bar=el('div','qbar'),fill=el('i');fill.style.width=(z.i/z.qs.length*100)+'%';bar.append(fill);
+  const card=el('div','qcard'),qq=el('div','qq');qq.append(md(q.frage));card.append(qq);
+  const fb=el('div','fb');fb.hidden=true;
+  const nx=btn(z.i+1<z.qs.length?'Nächste Frage':'Zur Auswertung','pri',()=>{z.i++;z.i<z.qs.length?drawQ():finishQuiz()});
+  const nrow=el('div','row');nrow.append(nx);nrow.hidden=true;
+  const feedback=(p,text,extra)=>{
+    fb.hidden=false;fb.className='fb '+(p===2?'ok':p===1?'mid':p===0?'no':'');
+    fb.replaceChildren(el('b','',p===2?'Richtig.':p===1?'Teilweise richtig.':p===0?'Leider nicht richtig.':'Bewertung nicht möglich'));
+    if(text){const d=el('div');d.append(md(text));fb.append(d)}
+    if(extra){const d=el('div','muster');d.append(el('b','','Musterlösung'));d.append(md(extra));fb.append(d)}
+  };
+  if(q.typ==='mc'){
+    const wrap=el('div','opts');
+    q.opts.forEach(o=>{const b=btn(o.x,'opt',()=>{
+      for(const c of wrap.children)c.disabled=true;
+      b.classList.add(o.r?'right':'wrong');wrap.children[q.opts.findIndex(x=>x.r)].classList.add('right');
+      z.res.push({ziel:q.ziel,p:o.r?2:0,frage:q.frage,antwort:o.x,loesung:q.opts.find(x=>x.r).x});
+      feedback(o.r?2:0,q.erkl);nrow.hidden=false;nx.focus();
+    });wrap.append(b)});
+    card.append(wrap);
+  }else{
+    const lab=el('label','vh','Deine Antwort');lab.htmlFor='qAns';
+    const ta=el('textarea');ta.id='qAns';ta.rows=4;ta.placeholder='Deine Antwort …';
+    const r=el('div','row');
+    const done=(p,text,a)=>{z.res.push({ziel:q.ziel,p,frage:q.frage,antwort:a,loesung:q.muster});feedback(p,text,q.muster);r.remove();nrow.hidden=false;nx.focus()};
+    const chk=btn('Antwort prüfen','pri',async()=>{
+      const a=ta.value.trim();if(!a){ta.focus();return}
+      chk.disabled=true;ta.disabled=true;chk.textContent='Wird geprüft …';
+      try{const g=await grade(q,a);if(st.quiz!==z)return;done(g.punkte,g.feedback,a)}
+      catch(e){
+        if(st.quiz!==z)return;
+        feedback(null,errMsg(e)+' Vergleiche selbst mit der Musterlösung:',q.muster);
+        r.replaceChildren(el('span','muted','Wie war deine Antwort?'),btn('Richtig','',()=>done(2,'',a)),btn('Teilweise','',()=>done(1,'',a)),btn('Falsch','',()=>done(0,'',a)));
+      }
+    });
+    r.append(chk);card.append(lab,ta,r);
+  }
+  card.append(fb,nrow);box.append(head,bar,card);
+  const first=card.querySelector('.opt,textarea');if(first)first.focus({preventScroll:true});
+}
+function finishQuiz(){
+  const z=st.quiz,t=z&&st.topics.find(x=>x.id===z.t);
+  if(!z||!t||!z.res.length){st.quiz=null;st.view='chat';renderAll();return}
+  const by={};
+  for(const r of z.res){if(!r.ziel)continue;const b=by[r.ziel]||(by[r.ziel]={p:0,n:0});b.p+=r.p;b.n+=2}
+  const ch=[];
+  for(const[id,v]of Object.entries(by)){
+    const g=t.goals.find(x=>x.id===id);if(!g)continue;
+    const r=v.p/v.n,old=g.lv,nv=r>=.85?(old>=2?3:2):r>=.5?2:1;g.lv=nv;ch.push({g,old,nv,r});
+  }
+  const pts=z.res.reduce((s,r)=>s+r.p,0),max=z.res.length*2;
+  t.chat.push({r:'s',t:'Quiz: '+pts+' von '+max+' Punkten. '+ch.map(c=>c.g.id+' '+Math.round(c.r*100)+' %'+(c.old!==c.nv?' ('+LV[c.old]+' → '+LV[c.nv]+')':'')).join(', '),ts:Date.now()});
+  trim(t);put('t',t);renderSide();
+  const box=$('#qz');box.replaceChildren();
+  const card=el('div','qcard');
+  card.append(el('h2','','Auswertung'),el('div','score',pts+' / '+max),el('p','muted','Punkte (2 pro Frage). Dein Lernstand wurde angepasst.'));
+  const ul=el('ul','res');
+  for(const c of ch){
+    const li=el('li');li.append(el('b','',c.g.id));
+    const rb=el('div','rb'),i=el('i');i.style.width=Math.round(c.r*100)+'%';rb.append(i);li.append(rb,el('span','',Math.round(c.r*100)+' %'));
+    li.append(el('small','',c.g.text+' · '+(c.old!==c.nv?LV[c.old]+' → '+LV[c.nv]:LV[c.nv])));ul.append(li);
+  }
+  card.append(ul);
+  const wrong=z.res.filter(r=>r.p<2),row=el('div','row');
+  if(wrong.length)row.append(btn('Fehler mit dem Coach besprechen','pri',()=>{
+    const txt='Ich habe gerade ein Quiz gemacht. Diese Fragen hatte ich falsch oder nur teilweise richtig:\n\n'+wrong.map((r,i)=>(i+1)+'. Frage: '+r.frage+'\n   Meine Antwort: '+r.antwort+'\n   Richtig wäre: '+r.loesung).join('\n')+'\n\nGeh die Fehler mit mir durch und erklär mir jeweils, wo mein Denkfehler liegt. Gib mir danach eine neue, ähnliche Übungsaufgabe.';
+    st.quiz=null;st.view='chat';renderAll();send(txt,'Quiz-Fehler besprechen');
+  }));
+  row.append(btn('Neues Quiz',wrong.length?'':'pri',startQuiz),btn('Zurück zum Coach','ghost',()=>{st.quiz=null;st.view='chat';renderAll()}));
+  card.append(row);box.append(card);
+}
+
+/* Dialoge */
+const dlg=$('#dlg');
+function openDlg(html,bind){
+  dlg.innerHTML='<form id="dlf" class="dl">'+html+'</form>';
+  const f=$('#dlf');f.addEventListener('click',e=>{if(e.target.closest('[data-x]'))dlg.close()});
+  bind(f);dlg.showModal();const i=f.querySelector('input,textarea');if(i)i.focus();
+}
+function editTopic(){
+  const t=curT();if(!t)return;
+  openDlg('<h2>Thema bearbeiten</h2><label for="dName">Name<input id="dName" value="'+esc(t.name)+'"></label><label for="dExam">Prüfungsdatum<input id="dExam" type="date" value="'+esc(t.exam)+'"></label><div class="row"><button class="pri">Speichern</button><button type="button" class="ghost" data-x>Abbrechen</button></div><hr><div class="row"><button type="button" id="dClear" class="ghost">Gesprächsverlauf leeren</button><button type="button" id="dDel" class="danger">Thema löschen</button></div>',f=>{
+    f.onsubmit=e=>{e.preventDefault();t.name=$('#dName').value.trim()||t.name;t.exam=$('#dExam').value||'';put('t',t);dlg.close();renderAll()};
+    $('#dClear').onclick=e=>{const b=e.currentTarget;if(b.dataset.ok){t.chat=[];put('t',t);dlg.close();renderAll();toast('Verlauf geleert. Dein Lernstand bleibt.')}else{b.dataset.ok=1;b.textContent='Wirklich leeren? Nochmals klicken'}};
+    $('#dDel').onclick=e=>{const b=e.currentTarget;if(b.dataset.ok){removeTopic(t);dlg.close()}else{b.dataset.ok=1;b.textContent='Wirklich löschen? Nochmals klicken'}};
+  });
+}
+function removeTopic(t){
+  st.topics=st.topics.filter(x=>x!==t);del('t',t.id);
+  for(const d of docsOf(t)){st.dossiers=st.dossiers.filter(x=>x!==d);del('d',d.id)}
+  st.cur=st.topics[0]?st.topics[0].id:null;st.view=st.cur?'chat':'setup';renderAll();toast('Thema «'+t.name+'» gelöscht.');
+}
+function editGoals(){
+  const t=curT();if(!t)return;
+  openDlg('<h2>Lernziele</h2><p class="muted">Eines pro Zeile. Bei unverändertem Text bleibt der Lernstand erhalten.</p><label for="dGoals" class="vh">Lernziele</label><textarea id="dGoals" rows="10">'+esc(t.goals.map(g=>g.text).join('\n'))+'</textarea><p id="dMsg" class="muted" role="status"></p><div class="row"><button class="pri">Speichern</button><button type="button" id="dSug" class="ghost">Aus Dossiers vorschlagen</button><button type="button" class="ghost" data-x>Abbrechen</button></div>',f=>{
+    f.onsubmit=e=>{
+      e.preventDefault();const L=lines($('#dGoals').value);
+      if(!L.length){$('#dMsg').textContent='Es braucht mindestens ein Lernziel.';return}
+      const old=t.goals;t.goals=L.map((x,i)=>{const o=old.find(g=>g.text===x);return{id:'Z'+(i+1),text:x,lv:o?o.lv:0,note:o?o.note:''}});
+      t.chat.push({r:'s',t:'Lernziele wurden angepasst.',ts:Date.now()});put('t',t);dlg.close();renderAll();
+    };
+    $('#dSug').onclick=async e=>{
+      const b=e.currentTarget,ds=docsOf(t);
+      if(!ds.length){$('#dMsg').textContent='Noch keine Dossiers vorhanden.';return}
+      b.disabled=true;$('#dMsg').textContent='Der Coach liest deine Dossiers …';
+      try{const g=await suggestGoals(ds);$('#dGoals').value=g.join('\n');$('#dMsg').textContent='Vorschlag eingefügt. Prüfen und speichern.'}
+      catch(err){$('#dMsg').textContent=errMsg(err)}
+      b.disabled=false;
+    };
+  });
+}
+function pasteDlg(setup){
+  openDlg('<h2>Text einfügen</h2><label for="dName">Titel<input id="dName" value="Notizen"></label><label for="dText">Text<textarea id="dText" rows="12" placeholder="Text aus deinem Dossier hier einfügen …"></textarea></label><div class="row"><button class="pri">Hinzufügen</button><button type="button" class="ghost" data-x>Abbrechen</button></div>',f=>{
+    f.onsubmit=e=>{
+      e.preventDefault();const x=$('#dText').value.trim();if(!x){$('#dText').focus();return}
+      const n=$('#dName').value.trim()||'Notizen';
+      if(setup){st.pending.push({id:uid(),name:n,text:x,ok:true,err:false,status:pagesTxt(x)});renderPending()}
+      else{const t=curT();addDossier(t,n,x);t.chat.push({r:'s',t:'Neues Dossier: '+n,ts:Date.now()});put('t',t);renderAll()}
+      dlg.close();
+    };
+  });
+}
+function keyDlg(){
+  if(dlg.open)return;
+  const has=!!api.key;
+  openDlg('<h2>Coach einrichten</h2><p class="muted">Ausserhalb von claude.ai spricht der Coach direkt mit der Claude-API. Dafür brauchst du einen eigenen API-Schlüssel aus der Claude Console. Die Nutzung wird dort separat abgerechnet, nicht über ein claude.ai-Abo.</p><p class="muted"><a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">API-Schlüssel erstellen</a> · platform.claude.com/keys/api-keys</p>'
+   +'<label for="dKey">API-Schlüssel<input id="dKey" type="password" autocomplete="off" spellcheck="false" placeholder="'+(has?'gespeichert, endet auf '+esc(api.key.slice(-4)):'sk-ant-…')+'"></label>'
+   +'<label for="dModel">Modell<select id="dModel">'+MODELS.map(([v,l])=>'<option value="'+v+'"'+(v===api.model?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'
+   +'<label class="chk" for="dRem"><input type="checkbox" id="dRem" checked>Schlüssel in diesem Browser merken</label>'
+   +'<p class="muted">Der Schlüssel bleibt in diesem Browser und geht nur an die Claude-API. Merke ihn nicht auf fremden oder geteilten Geräten.</p>'
+   +'<p id="dMsg" class="msgline" role="status"></p>'
+   +'<div class="row"><button class="pri">Speichern</button><button type="button" id="dTest" class="ghost">Verbindung testen</button>'+(has?'<button type="button" id="dForget" class="danger">Schlüssel löschen</button>':'')+'<button type="button" class="ghost" data-x>Schliessen</button></div>',f=>{
+    const keyOf=()=>$('#dKey').value.trim()||api.key;
+    f.onsubmit=e=>{
+      e.preventDefault();const k=keyOf();
+      if(!k){$('#dMsg').textContent='Trag zuerst einen API-Schlüssel ein.';$('#dKey').focus();return}
+      api.key=k;api.model=$('#dModel').value;
+      try{if($('#dRem').checked)localStorage.setItem(KEYK,k);else localStorage.removeItem(KEYK);localStorage.setItem(MODK,api.model)}catch(err){}
+      dlg.close();renderAll();toast('Coach eingerichtet: '+MODELS.find(x=>x[0]===api.model)[1].replace(/ \(.*\)$/,'')+'.');
+    };
+    $('#dTest').onclick=async e=>{
+      const b=e.currentTarget,k=keyOf(),m=$('#dMsg');
+      if(!k){m.textContent='Trag zuerst einen API-Schlüssel ein.';return}
+      b.disabled=true;m.textContent='Verbindung wird getestet …';
+      const old=api.model;api.model=$('#dModel').value;
+      try{const r=await apiRun('Antworte nur mit dem Wort: bereit',{effort:'low'},k);m.textContent='Verbindung klappt. Antwort: '+(r.text||'').trim().slice(0,40)}
+      catch(err){m.textContent=errMsg(apiErr(err))}
+      api.model=old;b.disabled=false;
+    };
+    const fg=$('#dForget');
+    if(fg)fg.onclick=()=>{api.key='';api.client=null;try{localStorage.removeItem(KEYK)}catch(err){}dlg.close();renderAll();toast('API-Schlüssel gelöscht.')};
+  });
+}
+/* Datensicherung (nur wenn im Browser gespeichert wird) */
+function exportData(){
+  const n=new Date(),p=x=>String(x).padStart(2,'0');
+  const name='lerncoach-sicherung-'+n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())+'.json';
+  const blob=new Blob([JSON.stringify({app:'lerncoach',v:1,saved:Date.now(),topics:st.topics,dossiers:st.dossiers})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  toast('Sicherung «'+name+'» wird gespeichert.');
+}
+const str=x=>typeof x==='string'?x:'';
+async function importData(file){
+  let d;try{d=JSON.parse(await file.text())}catch(e){d=null}
+  if(!d||d.app!=='lerncoach'||!Array.isArray(d.topics)||!Array.isArray(d.dossiers)){toast('Diese Datei ist keine Lerncoach-Sicherung.');return}
+  let n=0;
+  for(const x of d.topics){
+    if(!x||!str(x.id)||!str(x.name))continue;
+    const t={id:x.id,name:x.name,exam:/^\d{4}-\d{2}-\d{2}$/.test(str(x.exam))?x.exam:'',created:Number(x.created)||Date.now(),
+      goals:(Array.isArray(x.goals)?x.goals:[]).filter(g=>g&&str(g.text)).map((g,i)=>({id:str(g.id)||'Z'+(i+1),text:g.text,lv:Math.max(0,Math.min(3,Math.round(Number(g.lv)||0))),note:str(g.note)})),
+      chat:(Array.isArray(x.chat)?x.chat:[]).filter(m=>m&&['u','a','s'].includes(m.r)&&str(m.t)).map(m=>({r:m.r,t:m.t,l:str(m.l),ts:Number(m.ts)||0}))};
+    const i=st.topics.findIndex(y=>y.id===t.id);if(i>=0)st.topics[i]=t;else st.topics.push(t);
+    put('t',t);n++;
+  }
+  for(const x of d.dossiers){
+    if(!x||!str(x.id)||!str(x.topic)||!str(x.text))continue;
+    const o={id:x.id,topic:x.topic,name:str(x.name)||'Dossier',text:x.text,added:Number(x.added)||Date.now()};
+    const i=st.dossiers.findIndex(y=>y.id===o.id);if(i>=0)st.dossiers[i]=o;else st.dossiers.push(o);
+    put('d',o);
+  }
+  if(!n){toast('In dieser Sicherung war kein Thema.');return}
+  if(!curT())st.cur=st.topics[0].id;
+  resetForm();select(st.cur);
+  toast(n===1?'1 Thema geladen.':n+' Themen geladen.');
+}
+function delDossier(id){
+  const d=st.dossiers.find(x=>x.id===id);if(!d)return;
+  st.dossiers=st.dossiers.filter(x=>x!==d);del('d',id);renderSide();
+  toast('«'+d.name+'» entfernt.',()=>{st.dossiers.push(d);put('d',d);renderSide()});
+}
+
+/* Rendern */
+const body=document.body;
+function renderHeader(){
+  const sel=$('#topicSel'),has=st.topics.length>0;
+  sel.hidden=!has||st.view==='boot';
+  sel.innerHTML=st.topics.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join('');
+  if(st.cur)sel.value=st.cur;
+  $('#newBtn').hidden=!has||st.view==='setup'||st.view==='boot';
+  $('#tabs').hidden=!has||st.view==='setup'||st.view==='boot';
+  const kb=$('#keyBtn');kb.hidden=onClaude||st.view==='boot';kb.classList.toggle('need',!api.key);const kl=api.key?'Einstellungen':'Coach einrichten';kb.querySelector('.lbl').textContent=kl;kb.setAttribute('aria-label',kl);
+  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',String(body.dataset.pane===b.dataset.pane));
+}
+function renderSide(){
+  const s=$('#side'),t=curT(),store=(back?(back.name==='db'?'Gespeichert in deinem Claude-Konto, nur für dich sichtbar.':'Gespeichert nur in diesem Browser.'):'')
+    +(onClaude?'':' Coach: '+(api.key?'Claude-API, '+MODELS.find(x=>x[0]===api.model)[1].replace(/ \(.*\)$/,''):'noch nicht eingerichtet')+'.');
+  const bk=!onClaude&&back&&back.name==='local'?'<div class="side-foot">'+(st.topics.length?'<button type="button" id="sExp" class="sm">Daten sichern</button>':'')+'<button type="button" id="sImp" class="sm">Sicherung laden</button></div>':'';
+  if(!t||st.view==='setup'||st.view==='boot'){
+    s.innerHTML='<h1>Dein Lerncoach</h1><ol class="steps"><li><b>Lernziele eintragen</b><span>oder vom Coach aus deinen Unterlagen ableiten lassen.</span></li><li><b>Dossiers hochladen</b><span>PDF, Word, PowerPoint, Text oder Fotos von Arbeitsblättern.</span></li><li><b>Im Dialog lernen</b><span>Der Coach erklärt, fragt nach, prüft mit Quiz und zeigt dir, was schon sitzt.</span></li></ol><p class="store">'+esc(store)+'</p>'+bk;
+    return;
+  }
+  const ds=docsOf(t),n=t.goals.length,sum=t.goals.reduce((a,g)=>a+g.lv,0),pct=n?Math.round(sum/(3*n)*100):0;
+  const c3=t.goals.filter(g=>g.lv===3).length,c2=t.goals.filter(g=>g.lv===2).length,c0=n-c3-c2;
+  const total=ds.reduce((a,d)=>a+d.text.length,0);
+  s.innerHTML='<div class="tp"><h1>'+esc(t.name)+'</h1><button type="button" id="sEdit" class="sm">Bearbeiten</button></div>'
+   +'<p class="ex">'+esc(examTxt(t))+'</p>'
+   +'<div class="prog"><b>'+pct+'%</b><span>gelernt</span><div class="bar"><i style="width:'+pct+'%"></i></div><small>'+c3+' sitzen · '+c2+' geübt · '+c0+' offen</small></div>'
+   +'<h2>Lernziele<button type="button" id="sGoals" class="sm">Bearbeiten</button></h2>'
+   +'<ul class="goals">'+t.goals.map(g=>'<li><button type="button" class="g" data-g="'+esc(g.id)+'" title="Vom Coach erklären lassen"><span class="gid">'+esc(g.id)+'</span><span class="gt">'+esc(g.text)+'</span></button><button type="button" class="lv" data-lv="'+esc(g.id)+'" data-l="'+g.lv+'" title="Lernstand: '+LV[g.lv]+(g.note?' – '+esc(g.note):'')+'" aria-label="'+esc(g.id)+' Lernstand '+LV[g.lv]+', ändern"><i></i><i></i><i></i></button></li>').join('')+'</ul>'
+   +'<h2>Dossiers</h2>'
+   +'<ul class="docs">'+ds.map(d=>'<li><span>'+esc(d.name)+'</span><small>'+pagesTxt(d.text)+'</small><button type="button" data-del="'+esc(d.id)+'" aria-label="'+esc(d.name)+' entfernen">×</button></li>').join('')
+   +st.reading.map(p=>'<li class="rd"><span>'+esc(p.name)+'</span><small>'+esc(p.status)+'</small></li>').join('')+'</ul>'
+   +(ds.length||st.reading.length?'':'<p class="onm">Noch keine Dossiers. Zieh Dateien hierher.</p>')
+   +(total>MAXCTX?'<p class="warn">Deine Dossiers sind sehr lang. Der Coach sieht davon jeweils etwa '+Math.round(MAXCTX/total*100)+' %.</p>':'')
+   +'<div class="side-foot"><button type="button" id="sAdd" class="sm">Datei hinzufügen</button><button type="button" id="sPaste" class="sm">Text einfügen</button></div>'
+   +'<input type="file" id="sFile" multiple hidden accept="'+ACCEPT+'">'
+   +'<p class="store">'+esc(store)+'</p>'+bk;
+}
+function renderPending(){
+  $('#fList').innerHTML=st.pending.map(p=>'<li class="'+(p.err?'err':p.ok?'ok':'')+'"><span>'+esc(p.name)+'</span><small>'+esc(p.status)+'</small><button type="button" data-rm="'+esc(p.id)+'" aria-label="'+esc(p.name)+' entfernen">×</button></li>').join('');
+  const busy=st.pending.some(p=>!p.ok&&!p.err),g=$('#fGo');
+  g.disabled=busy||st.creating;g.textContent=busy?'Dateien werden gelesen …':st.creating?'Wird vorbereitet …':'Coach starten';
+}
+function renderLog(){
+  const t=curT(),log=$('#log');if(!t)return;
+  const col=el('div','col');
+  if(!t.chat.length&&!st.busy){
+    const e=el('div','empty');e.append(el('h2','','Bereit, wenn du es bist'),el('p','','Der Coach kennt deine Lernziele und Dossiers. Starte, und er führt dich Schritt für Schritt durch das Thema.'),btn('Coaching starten','pri',()=>send(START,'Coaching starten')));
+    col.append(e);
+  }
+  for(const m of t.chat)col.append(msgNode(m));
+  if(st.busy&&st.stream&&st.stream.t===t)col.append(st.stream.node);
+  log.replaceChildren(col);log.scrollTop=log.scrollHeight;
+}
+function renderMain(){
+  for(const v of['boot','setup','chat','quiz'])$('#'+v).hidden=st.view!==v;
+  $('#fCancel').hidden=!st.topics.length;
+  $('#fImport').hidden=onClaude||!back||back.name!=='local';
+  $('#sTitle').textContent=st.topics.length?'Neues Thema':'Was willst du lernen?';
+  if(st.view==='chat')renderLog();
+}
+function setBusy(){
+  const b=$('#send');b.textContent=st.busy?'Stopp':'Senden';b.classList.toggle('stop',st.busy);
+  for(const x of document.querySelectorAll('#quick button'))x.disabled=st.busy;
+  $('#topicSel').disabled=st.busy;$('#newBtn').disabled=st.busy;
+}
+function renderAll(){renderHeader();renderSide();renderMain();setBusy()}
+function select(id){st.cur=id;st.view='chat';st.quiz=null;try{localStorage.setItem('lerncoach.cur',id)}catch(e){}body.dataset.pane='main';renderAll()}
+function resetForm(){$('#fForm').reset();st.pending=[];$('#fMsg').textContent='';renderPending()}
+
+/* Ereignisse */
+$('#quick').innerHTML=QA.map(([k,l])=>'<button type="button" data-k="'+k+'">'+l+'</button>').join('');
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)qa(b.dataset.k)});
+$('#fFile').accept=ACCEPT;
+$('#fPick').onclick=()=>$('#fFile').click();
+$('#fFile').onchange=e=>{addFiles([...e.target.files],null);e.target.value=''};
+$('#fPaste').onclick=()=>pasteDlg(true);
+$('#fList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){st.pending=st.pending.filter(p=>p.id!==b.dataset.rm);renderPending()}});
+$('#fCancel').onclick=()=>{resetForm();st.view=st.cur?'chat':'setup';renderAll()};
+$('#fDemo').onclick=()=>{
+  const t={id:uid(),name:DEMO.name,exam:'',goals:DEMO.goals.map((x,i)=>({id:'Z'+(i+1),text:x,lv:0,note:''})),chat:[],created:Date.now()};
+  st.topics.push(t);put('t',t);addDossier(t,DEMO.doc.name,DEMO.doc.text);resetForm();select(t.id);
+};
+$('#fForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(st.creating)return;
+  const name=$('#fName').value.trim(),docs=st.pending.filter(p=>p.ok),msg=$('#fMsg');let goals=lines($('#fGoals').value);
+  msg.textContent='';
+  if(!name){msg.textContent='Gib deinem Thema einen Namen.';$('#fName').focus();return}
+  if(!goals.length&&!docs.length){msg.textContent='Trag mindestens ein Lernziel ein oder lade ein Dossier hoch.';$('#fGoals').focus();return}
+  st.creating=true;renderPending();
+  if(!goals.length){
+    msg.textContent='Der Coach liest deine Dossiers und leitet Lernziele ab …';
+    try{goals=await suggestGoals(docs)}catch(err){msg.textContent=errMsg(err)+' Trag die Lernziele selbst ein.';st.creating=false;renderPending();return}
+  }
+  const t={id:uid(),name,exam:$('#fExam').value||'',goals:goals.map((x,i)=>({id:'Z'+(i+1),text:x,lv:0,note:''})),chat:[],created:Date.now()};
+  st.topics.push(t);put('t',t);for(const d of docs)addDossier(t,d.name,d.text);
+  st.creating=false;resetForm();select(t.id);send(START,'Coaching starten');
+});
+$('#topicSel').onchange=e=>select(e.target.value);
+$('#keyBtn').onclick=keyDlg;
+$('#newBtn').onclick=()=>{resetForm();st.view='setup';st.quiz=null;body.dataset.pane='main';renderAll();$('#fName').focus()};
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-pane]');if(b){body.dataset.pane=b.dataset.pane;renderHeader()}});
+$('#side').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const t=curT();
+  if(b.dataset.g){const g=t&&t.goals.find(x=>x.id===b.dataset.g);if(g&&!st.busy){if(st.view!=='chat'){st.view='chat';st.quiz=null;renderAll()}send('Erklär mir Lernziel '+g.id+': «'+g.text+'». Fang bei den Grundlagen an und stell mir danach eine Verständnisfrage.','Lernziel '+g.id+' erklären')}}
+  else if(b.dataset.lv){const g=t&&t.goals.find(x=>x.id===b.dataset.lv);if(g){g.lv=(g.lv+1)%4;put('t',t);renderSide();const n=$('#side [data-lv="'+g.id+'"]');if(n)n.focus()}}
+  else if(b.dataset.del)delDossier(b.dataset.del);
+  else if(b.id==='sEdit')editTopic();
+  else if(b.id==='sGoals')editGoals();
+  else if(b.id==='sAdd')$('#sFile').click();
+  else if(b.id==='sPaste')pasteDlg(false);
+  else if(b.id==='sExp')exportData();
+  else if(b.id==='sImp')$('#impFile').click();
+});
+$('#fImport').onclick=()=>$('#impFile').click();
+$('#impFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importData(f)};
+$('#side').addEventListener('change',e=>{if(e.target.id==='sFile'){const t=curT();if(t)addFiles([...e.target.files],t);e.target.value=''}});
+const q=$('#q');
+const grow=()=>{q.style.height='auto';q.style.height=Math.min(200,q.scrollHeight+3)+'px'};
+q.addEventListener('input',grow);
+q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#ask').requestSubmit()}});
+$('#ask').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(st.busy){if(st.ac)st.ac.abort();return}
+  const v=q.value.trim();if(!v)return;q.value='';grow();send(v);
+});
+document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')&&(st.view==='setup'||curT())){e.preventDefault();body.classList.add('drag')}});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)body.classList.remove('drag')});
+document.addEventListener('drop',e=>{
+  e.preventDefault();body.classList.remove('drag');
+  const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(!fs.length)return;
+  if(st.view==='setup')addFiles(fs,null);else{const t=curT();if(t)addFiles(fs,t)}
+});
+
+/* Start */
+async function boot(h){
+  renderAll();
+  const tm=setTimeout(()=>{$('#loadmsg').textContent='Deine gespeicherten Themen sind noch nicht erreichbar. Einen Moment …'},10000);
+  let db=null,id=null;
+  if(CL&&CL.use){const[d,u]=await Promise.all([use('db'),use('user')]);db=d;if(u&&u.id){try{id=await u.id()}catch(e){}}}
+  back=db&&id?remote(db,id):local;
+  let data;
+  try{data=await back.load()}catch(e){back=local;data=await local.load();toast('Konto-Speicher nicht erreichbar. Gespeichert wird vorerst in diesem Browser.')}
+  clearTimeout(tm);
+  st.topics=(data.topics||[]).sort((a,b)=>(a.created||0)-(b.created||0));
+  for(const t of st.topics){t.goals=t.goals||[];t.chat=t.chat||[];t.exam=t.exam||''}
+  st.dossiers=data.dossiers||[];
+  let last=h&&h.cur;if(!last){try{last=localStorage.getItem('lerncoach.cur')}catch(e){}}
+  st.cur=st.topics.some(t=>t.id===last)?last:(st.topics[0]?st.topics[0].id:null);
+  st.view=st.cur?'chat':'setup';
+  renderAll();
+  if(h&&h.draft){q.value=h.draft;grow()}
+  if(back.name==='local'){
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+    try{if(!onClaude&&/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+  }
+}
+const hot=CL&&CL.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({cur:st.cur,draft:q.value}));
+if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>
